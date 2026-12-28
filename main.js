@@ -1,5 +1,6 @@
 import {setupHistory,prepare,summary} from './history.js'
 import {showStatistics} from './statistics.js'
+import {openImport} from './climbook.js'
 import {loadDiary,storeDiary} from './storage.js'
 import '@fontsource-variable/manrope'
 import './style.css'
@@ -25,10 +26,22 @@ function render(){
  '<div class="empty">'+icon(c?'route':'mountain')+'<h3>'+(c?'Nessuna via registrata':'La tua prima falesia')+'</h3>'+(c?'Aggiungi una via per annotare grado e progressi.':'Aggiungi una falesia per iniziare a registrare le tue vie.')+'</div>')
  $('#add').onclick=()=>edit(!!c)
  if(!c){
+  $('.bar').insertAdjacentHTML('afterend','<button id="importCrag">'+icon('download')+'Importa da Climbook</button>')
+  $('#importCrag').onclick=()=>openImport(data,grades,async(next,index)=>{
+   await storeDiary(next)
+   data=next;current=index;dialog.close();render();window.scrollTo(0,0)
+  })
   const hero=$('section')
   hero.className='diaryHero'
   hero.insertAdjacentHTML('beforeend','<button id="statistics" aria-label="Il mio diario · Statistiche">Statistiche '+icon('chevron-right')+'</button>')
   hero.onclick=()=>showStatistics(data,grades,icons,home)
+ }
+ if(c?.climbookId){
+  const source=document.createElement('a')
+  source.href='https://climbook.com/falesie/'+c.climbookId+'/'+c.climbookSlug+'/vie'
+  source.textContent='Fonte · Climbook ↗'
+  source.target='_blank';source.rel='noopener noreferrer'
+  $('article').append(source)
  }
  if(c)setupHistory(c.routes,render,()=>storeDiary(data),icons,grades)
  if(c){$('#edit').onclick=()=>edit(false,current);$('#back').onclick=home}
