@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Usa la tua posizione per segnare la falesia o il parcheggio nel diario.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Scatta una foto della parete per disegnare la via.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -2,7 +2,7 @@ import {Capacitor,CapacitorHttp} from '@capacitor/core'
 import './climbook.css'
 
 const text=node=>node?.textContent.trim().replace(/\s+/g,' ')||''
-const normalize=s=>s.trim().toLowerCase().replace(/\s+/g,' ')
+const normalize=(s='')=>s.trim().toLowerCase().replace(/\s+/g,' ')
 async function load(path){
  if(Capacitor.isNativePlatform()){
   const r=await CapacitorHttp.get({url:'https://climbook.com'+path,responseType:'text',disableRedirects:true,readTimeout:15000})
@@ -101,7 +101,7 @@ export function openImport(data,grades,commit){
    pending=()=>{
     const routes=fresh.filter((_,i)=>choices[i].checked)
     const next=data.slice(),index=existing?data.indexOf(existing):data.length
-    next[index]={name:crag.name,place:crag.place||'Località da completare',...existing,climbookId:id,climbookSlug:slug,routes:[...(existing?.routes||[]),...routes]}
+    next[index]={name:crag.name,...existing,place:existing?.place||crag.place,climbookId:id,climbookSlug:slug,routes:[...(existing?.routes||[]),...routes]}
     return commit(next,index)
    }
   }catch{status.textContent='Elenco non disponibile. Controlla il link e la connessione, poi riprova.';submit.disabled=false}

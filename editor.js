@@ -1,18 +1,5 @@
+import {readPhoto} from './photo.js'
 import './editor.css'
-
-async function readPhoto(file){
- const image=new Image()
- image.src=URL.createObjectURL(file)
- try{
-  await image.decode()
-  const scale=Math.min(1,2048/Math.max(image.naturalWidth,image.naturalHeight))
-  const canvas=document.createElement('canvas')
-  canvas.width=Math.max(1,Math.round(image.naturalWidth*scale))
-  canvas.height=Math.max(1,Math.round(image.naturalHeight*scale))
-  canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height)
-  return {src:canvas.toDataURL('image/jpeg',.86),ratio:canvas.width/canvas.height}
- }finally{URL.revokeObjectURL(image.src)}
-}
 
 export function openEditor(route,back,save,icons){
  const $=s=>document.querySelector(s)
