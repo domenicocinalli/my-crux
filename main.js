@@ -1,4 +1,5 @@
 import {setupHistory,prepare,summary} from './history.js'
+import {showStatistics} from './statistics.js'
 import {loadDiary,storeDiary} from './storage.js'
 import '@fontsource-variable/manrope'
 import './style.css'
@@ -23,6 +24,12 @@ function render(){
  (c?[esc(x.sector),x.felt?'Percepito '+esc(x.felt):''].filter(Boolean).join(' · '):esc(x.place))+'</em>'+(c&&x.notes?'<p>'+esc(x.notes)+'</p>':'')+'</span><label class="'+(x.style?'done':'')+'">'+(c?esc(x.style||'Da chiudere'):x.routes.length+(x.routes.length===1?' via':' vie'))+'</label>'+icon(c?'pencil':'chevron-right')+'</button>'+(c?summary(x,i)+'</div>':'')).join('')||
  '<div class="empty">'+icon(c?'route':'mountain')+'<h3>'+(c?'Nessuna via registrata':'La tua prima falesia')+'</h3>'+(c?'Aggiungi una via per annotare grado e progressi.':'Aggiungi una falesia per iniziare a registrare le tue vie.')+'</div>')
  $('#add').onclick=()=>edit(!!c)
+ if(!c){
+  const hero=$('section')
+  hero.className='diaryHero'
+  hero.insertAdjacentHTML('beforeend','<button id="statistics" aria-label="Il mio diario · Statistiche">Statistiche '+icon('chevron-right')+'</button>')
+  hero.onclick=()=>showStatistics(data,grades,icons,home)
+ }
  if(c)setupHistory(c.routes,render,()=>storeDiary(data),icons,grades)
  if(c){$('#edit').onclick=()=>edit(false,current);$('#back').onclick=home}
  document.querySelectorAll('.row').forEach((el,i)=>el.onclick=()=>{if(c)edit(true,i);else{current=i;render();window.scrollTo(0,0)}})
