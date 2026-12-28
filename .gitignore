@@ -1,0 +1,16 @@
+node_modules/
+dist/
+test-results/
+.buildkit/
+*.apk
+*.apk.zip
+*.aab
+*.keystore
+*.jks
+.env
+.env.*
+!.env.example
+local.properties
+key.properties
+google-services.json
+GoogleService-Info.plist

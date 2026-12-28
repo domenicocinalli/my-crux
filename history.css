@@ -1,0 +1,14 @@
+.actions,.saved,.log{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 18px;border-top:1px solid #dce2e8}
+.actions .draw{width:auto;padding:10px 0;border:none}
+.actions button,.log button,.saved button{min-height:44px}
+.saved{background:#d9effc;border-radius:0 0 18px 18px;font-size:14px}
+.saved button{color:#254e69;text-decoration:underline}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+#choices button{background:#d9effc;border-radius:14px;min-height:64px;font-size:16px;justify-content:center}
+#choices button:first-child{background:#f2c527;color:#171c23}
+#stats{margin:18px 0;background:#eef1f4;padding:14px;border-radius:14px;white-space:pre-line;line-height:1.75}
+.log{padding:6px 0}
+.change{white-space:pre-wrap;min-width:0;text-align:left;line-height:1.7;flex:1}
+#again{margin-top:12px}
+@media(max-width:520px){.actions,.saved{padding:8px 10px;gap:5px}.actions button,.saved button,.saved{font-size:12px}.actions .primary{padding:10px}.actions .draw{gap:4px}}
+@media(max-width:355px){.actions svg{display:none}}

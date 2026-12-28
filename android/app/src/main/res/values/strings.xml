@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MyCrux</string>
+    <string name="title_activity_main">MyCrux</string>
+    <string name="package_name">it.crux.quaderno</string>
+    <string name="custom_url_scheme">it.crux.quaderno</string>
+</resources>
