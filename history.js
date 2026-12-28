@@ -65,8 +65,8 @@ export function setupHistory(routes,render,save,icons,grades){
    }finally{form.inert=false}
    list=route.climbs
    dialog.close();render()
-   const row=document.querySelectorAll('.entry')[i]
-   row.scrollIntoView({block:'nearest'})
+   const row=document.querySelector('.row[data-index="'+i+'"]').closest('.entry')
+   if(!row.hidden)row.scrollIntoView({block:'nearest'})
    return row
   }
   function history(){
@@ -84,10 +84,11 @@ export function setupHistory(routes,render,save,icons,grades){
    }
    $('#again').onclick=quick
   }
+  const feltField=`<label>Grado percepito<select name="felt"><option value="">Facoltativo</option>${grades.map(g=>'<option>'+g+'</option>').join('')}</select></label>`
   function details(c){
    show('Modifica salita',`<label>Data<input name="date" type="date" max="${today()}"></label>
    <label>Esito<select name="result">${styles.map(s=>'<option>'+s+'</option>').join('')}</select></label>
-   <label>Grado percepito<select name="felt"><option value="">Facoltativo</option>${grades.map(g=>'<option>'+g+'</option>').join('')}</select></label>
+   ${feltField}
    <label>Note della salita<textarea name="notes"></textarea></label>
    <footer><button type="button" id="remove">Elimina</button><button class="primary">Salva</button></footer>`)
    const fields=form.elements
@@ -103,25 +104,36 @@ export function setupHistory(routes,render,save,icons,grades){
    }
   }
   function quick(){
-   const choices=route.style?[0,4,5,6]:list.length?[0,3,5,6]:[0,1,2,3,5,6]
-   show('Nuova salita','<h3>Oggi · '+dateLabel(today())+'</h3><div id="choices"></div><p>Tocca un esito per salvare subito.</p>')
+   const now=today()
+   show('Nuova salita',`<div class="ascentFields"><label>Data<input name="date" type="date" value="${now}" max="${now}" required></label>${feltField}</div><div id="choices"></div><p>Tocca un esito per salvare subito.</p>`)
+   const {date,felt}=form.elements
+   felt.value=route.grade
+   function showChoices(){
+   const previous=list.filter(c=>c.date<=date.value)
+   const choices=previous.some(c=>c.style)?[0,4,5,6]:previous.length?[0,3,5,6]:[0,1,2,3,5,6]
+   $('#choices').replaceChildren()
    choices.forEach(index=>{
     const button=document.createElement('button')
     button.type='button'
     button.textContent=styles[index]
     button.onclick=async()=>{
-     const c={style:index?styles[index]:'',date:today(),felt:'',notes:''}
+     if(!date.reportValidity())return
+     const c={id:crypto.randomUUID(),style:index?styles[index]:'',date:date.value,felt:felt.value,notes:''}
      const row=await commit([...list,c])
      if(!row)return
      const msg=document.createElement('div')
      msg.className='saved'
-     msg.innerHTML='<span>✓ '+styles[index]+' · Oggi</span><button>Dettagli</button>'
+     msg.innerHTML='<span>✓ '+styles[index]+' · '+(c.date===today()?'Oggi':dateLabel(c.date))+'</span><button>Dettagli</button>'
      msg.children[1].onclick=()=>details(c)
-     row.append(msg)
+     if(row.hidden)document.querySelector('.routeTools').append(msg)
+     else row.append(msg)
      msg.scrollIntoView({block:'nearest'})
     }
     $('#choices').append(button)
    })
+   }
+   date.onchange=showChoices
+   showChoices()
   }
   el.querySelector('.quick').onclick=quick
   el.querySelector('.history').onclick=history

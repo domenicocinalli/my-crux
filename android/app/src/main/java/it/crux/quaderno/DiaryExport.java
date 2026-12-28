@@ -13,10 +13,11 @@ import java.io.*;
 public class DiaryExport extends Plugin {
     @PluginMethod
     public void save(PluginCall call) {
+        boolean excel = call.getBoolean("excel", false);
         Intent pick = new Intent(Intent.ACTION_CREATE_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
-            .setType("application/json")
-            .putExtra(Intent.EXTRA_TITLE, "mycrux.json");
+            .setType(excel ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/json")
+            .putExtra(Intent.EXTRA_TITLE, excel ? "Il mio diario.xlsx" : "Il mio diario.json");
         startActivityForResult(call, pick, "writeDiary");
     }
 
@@ -34,9 +35,10 @@ public class DiaryExport extends Plugin {
             return;
         }
         getBridge().execute(() -> {
-            try (Writer out = new OutputStreamWriter(
-                    getContext().getContentResolver().openOutputStream(file, "wt"), "UTF-8")) {
-                out.write(data);
+            try (OutputStream out = getContext().getContentResolver().openOutputStream(file, "wt")) {
+                out.write(call.getBoolean("excel", false)
+                    ? android.util.Base64.decode(data, android.util.Base64.DEFAULT)
+                    : data.getBytes(java.nio.charset.StandardCharsets.UTF_8));
             } catch (Exception e) {
                 call.reject("Scrittura fallita", e);
                 return;
