@@ -16,3 +16,24 @@
 .ascentFields label{min-width:0;margin:0}
 .ascentFields input,.ascentFields select{min-width:0;height:46px;padding:6px}
 @media(max-width:420px){.ascentFields{grid-template-columns:1fr}}
+
+.actions a,.actions .heart,.actions .editRoute{min-width:36px;min-height:44px;justify-content:center}
+.heart[aria-pressed=true]{color:#a7352c}
+.heart[aria-pressed=true] svg{fill:currentColor}
+.projectEntry{display:flex;align-items:center;padding-right:14px}
+.projectEntry .heart{padding:10px}
+.deleteClimb{color:#9e2525}
+
+#choices button[data-outcome="Fallita"]{background:#cd182c;color:white}
+#choices button[data-outcome="In catena!"]{background:#ffd000;color:#171c23}
+#choices button:is([data-outcome="Chiusa"],[data-outcome="A vista"],[data-outcome="Flash"]){background:#00813a;color:white}
+@media(max-width:600px){
+ .entry .row{padding:9px 10px;gap:8px}
+ .entry .row strong{padding:8px 5px;min-width:42px}
+ .entry .row span{font-size:15px}
+ .entry .row em:empty{display:none}
+ .entry .keySummary{padding:0 10px 6px;font-size:12px}
+ .entry .actions{padding:2px 8px;gap:4px}
+ .entry .actions button,.entry .actions a{min-height:40px;padding-top:5px;padding-bottom:5px}
+ .entry .actions svg{display:block;width:17px}
+}

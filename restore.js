@@ -16,7 +16,7 @@ export function readBackup(raw){
   checkPhoto(c.photo)
   check(c.name?.trim()&&Array.isArray(c.routes))
   for(const r of c.routes){
-   fields(r,'name grade sector felt style notes climbookId')
+   fields(r,'name grade sector felt style notes climbookId instagram')
    check(r.name?.trim()&&r.grade?.trim())
    if(r.drawing){
     const {points,links,photo}=r.drawing
@@ -44,7 +44,7 @@ export function readBackup(raw){
 const norm=v=>(v||'').trim().toLowerCase()
 const same=(a,b,key)=>a.climbookId&&b.climbookId?a.climbookId===b.climbookId:
  norm(a.name)===norm(b.name)&&(!a[key]||!b[key]||norm(a[key])===norm(b[key]))
-const labels={name:'Nome',place:'Comune / Zona',coords:'Coordinate',target:'Punto sulla mappa',notes:'Note',grade:'Grado',sector:'Settore',drawing:'Tracciato',date:'Data',style:'Esito',felt:'Grado percepito'}
+const labels={name:'Nome',place:'Comune / Zona',coords:'Coordinate',target:'Punto sulla mappa',notes:'Note',grade:'Grado',sector:'Settore',drawing:'Tracciato',date:'Data',style:'Esito',felt:'Grado percepito',instagram:'Hashtag Instagram'}
 export function mergePlan(local,incoming){
  const next=structuredClone(local), conflicts=[]
  function combine(a,b,keys,title){
@@ -69,16 +69,17 @@ export function mergePlan(local,incoming){
    const route=found.routes.find(x=>same(x,r,'sector'))
    if(!route){found.routes.push(r);continue}
    const title=c.name+' / '+r.name
-   combine(route,r,'name sector grade notes drawing',title)
+   combine(route,r,'name sector grade notes instagram drawing',title)
+   if(r.project)route.project=true
    route.climbookId??=r.climbookId
    const unmatched=[...route.climbs]
-   const signature=a=>JSON.stringify([a.date,a.style||'',a.felt||'',a.notes||''])
+   const signature=a=>JSON.stringify([a.date,a.style||'Fallita',a.felt||'',a.notes||''])
    for(const a of r.climbs){
     const i=unmatched.findIndex(x=>a.id&&x.id?a.id===x.id:signature(x)===signature(a))
     if(i<0){route.climbs.push(a);continue}
     const [match]=unmatched.splice(i,1)
     if(signature(match)!==signature(a)){
-     const describe=v=>[v.date,v.style||'Tentativo',v.felt,v.notes].filter(Boolean).join(' · ')
+     const describe=v=>[v.date,v.style||'Fallita',v.felt,v.notes].filter(Boolean).join(' · ')
      conflicts.push({title:title+' · Salita',local:describe(match),incoming:describe(a),apply:()=>Object.assign(match,a)})
     }
    }

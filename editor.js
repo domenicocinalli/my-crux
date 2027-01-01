@@ -14,7 +14,7 @@ export function openEditor(route,back,save,icons){
  <p>Appunti della via · Foto facoltativa</p>
  <div class="tools">
  <button id="album">Scegli foto</button><button id="shoot">Scatta foto</button>
- <button id="clear">Rimuovi foto</button>
+ <button id="resetSpits">Azzera esiti spit</button><button id="clear">Rimuovi foto</button>
  <input type="file" id="file" hidden accept="image/*">
  <input type="file" id="camera" hidden accept="image/*" capture="environment">
  </div>
@@ -67,6 +67,7 @@ export function openEditor(route,back,save,icons){
   for(const container of [pins,$('#strip')]){
    Array.from(container.children).forEach((btn,i)=>btn.onclick=()=>choose(i))
   }
+  $('#resetSpits').disabled=!pts.some(p=>p.state!==0)
   $('#count').textContent=pts.length+' spit'
   $('#link').disabled=pts.length<2
   $('#link').setAttribute('aria-pressed',linking)
@@ -194,6 +195,10 @@ export function openEditor(route,back,save,icons){
   if(drag?.id!==e.pointerId)return
   if(drag.moved){selected=drag.i;refresh();persist()}
   drag=null
+ }
+ $('#resetSpits').onclick=()=>{
+  pts.forEach(p=>p.state=0)
+  refresh();persist()
  }
  $('#clear').onclick=()=>{delete drawing.photo;background();persist()}
  for(const [button,input] of [['#album','#file'],['#shoot','#camera']]){

@@ -41,7 +41,7 @@ export function routeTools(crag,grades,state,save){
  const panel=$('.advanced'),sort=$('#orderMode'),search=$('input'),low=$('#low'),high=$('#high')
  const statuses=tools.querySelectorAll('[data-status]')
  for(const [key,name] of Object.entries(modes))sort.add(new Option(name,key))
- sort.value=Object.hasOwn(modes,crag.sortMode)?crag.sortMode:'original'
+ sort.value=Object.hasOwn(modes,crag.sortMode)?crag.sortMode:'asc'
  for(const field of [low,high]){
   field.add(new Option('Tutti',''))
   for(const g of grades)field.add(new Option(g,g))
@@ -92,7 +92,7 @@ export function routeTools(crag,grades,state,save){
    routes.forEach((r,i)=>r.order=old[i])
    alert('Ordine non salvato. Verifica lo spazio disponibile.')
   }finally{sort.disabled=false}
-  sort.value=crag.sortMode||'original'
+  sort.value=crag.sortMode||'asc'
   refresh()
  }
  sort.onchange=()=>persist(sort.value)

@@ -1,7 +1,7 @@
-import {openEditor} from './editor.js'
 import './history.css'
 const $=s=>document.querySelector(s)
-const styles=['Tentativo','A vista','Flash','Lavorato','Ripetuta','Top rope','Altro']
+const styles=['Fallita','In catena!','Chiusa','A vista','Flash','Top rope']
+export const isClosed=climb=>!!climb.style&&!['Fallita','Tentativo','In catena!'].includes(climb.style)
 const dateLabel=d=>d?d.split('-').reverse().join('/'):'Senza data'
 function today(){
  const d=new Date()
@@ -17,6 +17,7 @@ export function prepare(route){
   }
   delete route.closed
  }
+ for(const climb of route.climbs)if(climb.style==='Tentativo')climb.style='In catena!'
  route.climbs.sort((a,b)=>a.date.localeCompare(b.date))
  // Merge legacy annotations once, retaining the latest recorded colour.
  for(const p of pts){
@@ -26,14 +27,18 @@ export function prepare(route){
   p.notes=[...new Set([p.notes,...entries.map(m=>m.notes)].filter(Boolean))].join('\n')
  }
  for(const c of route.climbs)delete c.marks
- route.style=route.climbs.find(c=>c.style)?.style||''
+ route.style=route.climbs.find(isClosed)?.style||''
  route.felt=route.climbs.at(-1)?.felt||''
 }
-export function summary(route){
+export function summary(route,crag){
  const n=route.climbs.length
+ const clean=value=>String(value||'').normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}_]/gu,'')
+ const tag=encodeURIComponent(clean(route.instagram)||clean(crag.name)+clean(route.name)||'mycrux')
  const keys=route.drawing?.points.flatMap((p,i)=>p.crux?[i+1]:[])||[]
  return `${keys.length?'<div class="keySummary">★ '+(keys.length===1?'Passo chiave':'Passi chiave')+' · Spit '+keys.join(", ")+'</div>':""}<div class="actions">
- <button class="draw"><i data-lucide="route"></i>Note via</button>
+ <button class="heart" aria-label="Progetto"><i data-lucide="heart"></i></button>
+ <a aria-label="Cerca su Instagram" href="https://www.instagram.com/explore/tags/${tag}/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a>
+ <button class="editRoute" aria-label="Modifica via"><i data-lucide="pencil"></i></button>
  <button class="history">Storico (${n})</button>
  <button class="primary quick">+ Salita</button></div>`
 }
@@ -42,7 +47,6 @@ export function setupHistory(routes,render,save,icons,grades){
  document.querySelectorAll('.entry').forEach((el,i)=>{
   const route=routes[i]
   let list=route.climbs
-  el.querySelector('.draw').onclick=()=>openEditor(route,render,save,icons)
   function show(title,html){
    form.onsubmit=e=>e.preventDefault()
    form.innerHTML='<button type="button" aria-label="Chiudi" id="close">✕</button><h2></h2><p></p>'+html
@@ -69,17 +73,21 @@ export function setupHistory(routes,render,save,icons,grades){
    if(!row.hidden)row.scrollIntoView({block:'nearest'})
    return row
   }
+  function removeClimb(c){
+   if(confirm('Eliminare questa salita e le sue note?'))commit(list.filter(x=>x!==c))
+  }
   function history(){
-   const wins=list.filter(c=>c.style)
+   const wins=list.filter(isClosed)
    show('Storico salite','<div id="stats"></div><div id="logs"></div><button type="button" class="primary" id="again">+ Salita</button>')
    $('#stats').textContent=list.length?list.length+' salite · '+wins.length+' chiuse · '+Math.round(wins.length/list.length*100)+'%'+(wins.length?'\nPrima chiusura · '+dateLabel(wins[0].date):''):'Nessuna salita registrata'
    for(const c of [...list].reverse()){
     const item=document.createElement('div')
     item.className='log'
-    item.innerHTML='<button type="button" class="change"><span></span></button>'
-    item.querySelector('span').textContent=dateLabel(c.date)+' · '+(c.style||'Tentativo')+
+    item.innerHTML='<button type="button" class="change"><span></span></button><button type="button" class="deleteClimb">Elimina salita</button>'
+    item.querySelector('span').textContent=dateLabel(c.date)+' · '+(c.style||'Fallita')+
      (c.felt?' · '+c.felt:'')+(c.notes?'\n'+c.notes:'')
     item.querySelector('.change').onclick=()=>details(c)
+    item.querySelector('.deleteClimb').onclick=()=>removeClimb(c)
     $('#logs').append(item)
    }
    $('#again').onclick=quick
@@ -93,13 +101,14 @@ export function setupHistory(routes,render,save,icons,grades){
    <footer><button type="button" id="remove">Elimina</button><button class="primary">Salva</button></footer>`)
    const fields=form.elements
    fields.date.value=c.date
-   fields.result.value=c.style||'Tentativo'
+   if(c.style&&!styles.includes(c.style))fields.result.add(new Option(c.style,c.style))
+   fields.result.value=c.style||'Fallita'
    fields.felt.value=c.felt
    fields.notes.value=c.notes
-   $('#remove').onclick=()=>{if(confirm('Eliminare questa salita e le sue note?'))commit(list.filter(x=>x!==c))}
+   $('#remove').onclick=()=>removeClimb(c)
    form.onsubmit=e=>{
     e.preventDefault()
-    const edited={...c,date:fields.date.value,style:fields.result.selectedIndex?fields.result.value:'',felt:fields.felt.value,notes:fields.notes.value}
+    const edited={...c,date:fields.date.value,style:fields.result.value,felt:fields.felt.value,notes:fields.notes.value}
     commit(list.map(x=>x===c?edited:x))
    }
   }
@@ -110,20 +119,21 @@ export function setupHistory(routes,render,save,icons,grades){
    felt.value=route.grade
    function showChoices(){
    const previous=list.filter(c=>c.date<=date.value)
-   const choices=previous.some(c=>c.style)?[0,4,5,6]:previous.length?[0,3,5,6]:[0,1,2,3,5,6]
+   const choices=styles.filter(style=>!previous.length||!['A vista','Flash'].includes(style))
    $('#choices').replaceChildren()
-   choices.forEach(index=>{
+   choices.forEach(style=>{
     const button=document.createElement('button')
     button.type='button'
-    button.textContent=styles[index]
+    button.textContent=style
+    button.dataset.outcome=style
     button.onclick=async()=>{
      if(!date.reportValidity())return
-     const c={id:crypto.randomUUID(),style:index?styles[index]:'',date:date.value,felt:felt.value,notes:''}
+     const c={id:crypto.randomUUID(),style,date:date.value,felt:felt.value,notes:''}
      const row=await commit([...list,c])
      if(!row)return
      const msg=document.createElement('div')
      msg.className='saved'
-     msg.innerHTML='<span>✓ '+styles[index]+' · '+(c.date===today()?'Oggi':dateLabel(c.date))+'</span><button>Dettagli</button>'
+     msg.innerHTML='<span>✓ '+style+' · '+(c.date===today()?'Oggi':dateLabel(c.date))+'</span><button>Dettagli</button>'
      msg.children[1].onclick=()=>details(c)
      if(row.hidden)document.querySelector('.routeTools').append(msg)
      else row.append(msg)

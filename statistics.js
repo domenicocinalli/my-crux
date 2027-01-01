@@ -1,3 +1,4 @@
+import {isClosed} from './history.js'
 import './statistics.css'
 
 export function showStatistics(crags,grades,icons,home){
@@ -53,8 +54,8 @@ export function showStatistics(crags,grades,icons,home){
    climbs:r.climbs.filter(c=>daily?c.date===day:!year||c.date?.startsWith(year+'-'))
   })).filter(r=>r.climbs.length)
   const sessions=results.flatMap(r=>r.climbs)
-  const wins=sessions.filter(c=>c.style)
-  const closed=results.filter(r=>r.climbs.some(c=>c.style))
+  const wins=sessions.filter(isClosed)
+  const closed=results.filter(r=>r.climbs.some(isClosed))
   const best=grades.filter(g=>closed.some(r=>r.grade===g)).at(-1)
   const metrics=[['Salite',sessions.length],['Vie provate',results.length],['Vie chiuse',closed.length],['Grado max chiuso',best||'—']]
   main.querySelector('#metrics').innerHTML=metrics.map(([label,value])=>
@@ -87,7 +88,7 @@ export function showStatistics(crags,grades,icons,home){
      row.className='dayRoute'
      const name=document.createElement('b'),info=document.createElement('p')
      name.textContent=r.grade+' · '+r.name
-     info.textContent=[r.crag,r.sector].filter(Boolean).join(' · ')+'\n'+r.climbs.map(c=>c.style||'Tentativo').join(' · ')
+     info.textContent=[r.crag,r.sector].filter(Boolean).join(' · ')+'\n'+r.climbs.map(c=>c.style||'Fallita').join(' · ')
      row.append(name,info)
      list.append(row)
     }
@@ -117,7 +118,7 @@ export function showStatistics(crags,grades,icons,home){
    `<div class="gradeLine"><span>${grade}</span><div class="track"><div style="width:${100*total/max}%"><div style="width:${100*done/total}%"></div></div></div><span aria-label="${done} chiuse su ${total}">${done} / ${total}</span></div>`).join('')
   const counts=new Map()
   for(const c of sessions){
-   const label=c.style||'Tentativo'
+   const label=c.style||'Fallita'
    counts.set(label,(counts.get(label)||0)+1)
   }
   for(const [label,n] of [...counts].sort((a,b)=>b[1]-a[1])){

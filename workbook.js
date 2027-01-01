@@ -9,7 +9,7 @@ export function workbook(diary){
   for(const r of c.routes){
    const pts=r.drawing?.points||[]
    routes.push([c.name,r.sector,r.name,r.grade,r.style?'Sì':'No',r.style,pts.length,pts.flatMap((p,i)=>p.crux?[i+1]:[]).join(', '),r.notes])
-   for(const a of r.climbs)log.push([a.date,c.name,r.sector,r.name,r.grade,a.felt,a.style||'Tentativo',a.notes])
+   for(const a of r.climbs)log.push([a.date,c.name,r.sector,r.name,r.grade,a.felt,a.style||'Fallita',a.notes])
   }
  }
  const tables=[log,routes,crags]

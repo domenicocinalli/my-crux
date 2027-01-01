@@ -5,7 +5,7 @@ test('editor',async({page:p})=>{
  p.on('pageerror',console.error)
  await p.addInitScript(()=>localStorage.setItem('crux-v1',JSON.stringify([{name:'Arco',routes:[{name:'Via',grade:'6a',closed:'No'}]}])))
  await p.goto('http://127.0.0.1:5187')
- const open=async()=>{await p.click('.row');await p.click('.draw')}
+ const open=async()=>{await p.click('.row');await p.click('.row')}
  await open()
  const board=p.locator('#board')
  await board.tap({position:{x:80,y:200}})
@@ -58,11 +58,11 @@ test('editor',async({page:p})=>{
  await expect(pins).toHaveCount(2)
  await p.click('#return')
  await p.click('.quick')
- await p.click('#choices button:text("Lavorato")')
+ await p.click('#choices button:text("Chiusa")')
  await expect(p.locator('.saved')).toBeVisible()
  await expect(p.locator('.keySummary')).toContainText('1, 2')
  await p.click('.quick')
- await p.click('#choices button:text("Ripetuta")')
+ await p.click('#choices button:text("Chiusa")')
  await p.click('.saved button:text("Dettagli")')
  await p.fill('[name=notes]','Facile')
  await p.click('footer .primary')
